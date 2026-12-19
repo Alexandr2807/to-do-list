@@ -1,0 +1,156 @@
+@font-face {
+  font-family: Onest;
+  src: url(../fonts/onest-cyrillic.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: Onest;
+  src: url(../fonts/onest-latin.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --ink: #162643;
+  --text: #23324d;
+  --muted: #64748e;
+  --soft: #667690;
+  --accent: #295cd9;
+  --hover: #2355d4;
+  --panel: #fff;
+  --line: #e8edf4;
+  --border: #dce3ee;
+  --field: #f8fafd;
+  --quiet: #f1f5fa;
+  --selected: #eaf1ff;
+  --danger: #c52e43;
+  --radius: 26px;
+  color-scheme: light;
+  font: 16px/1.5 Onest, system-ui, sans-serif;
+  color: var(--text);
+  background: #badfff;
+}
+
+:root[data-theme="dark"] {
+  --ink: #f1f6ff;
+  --text: #e1e9fa;
+  --muted: #abbcd8;
+  --soft: #92a4c0;
+  --accent: #81acff;
+  --panel: #17243b;
+  --line: #2a3952;
+  --border: #394b67;
+  --field: #111d32;
+  --quiet: #243551;
+  --selected: #243e68;
+  --danger: #ff939e;
+  color-scheme: dark;
+  background: #142343;
+}
+
+* { box-sizing: border-box; }
+[hidden], .icons { display: none !important; }
+body, h1, h2, p, ul { margin: 0; }
+body {
+  width: min(810px, 100% - 64px);
+  margin-inline: auto;
+  padding: clamp(24px, 4.5vh, 60px) 0 64px;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9px;
+  transition: color .16s, background-color .16s, transform .16s;
+}
+button:not(:disabled), select { cursor: pointer; }
+button:not(:disabled):active { transform: scale(.97); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chevron { width: 15px; height: 15px; stroke-width: 2; }
+.sr-only { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+/* An anchored horizon leaves the list free to scroll. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#afd6ff, #d6edff 23%, #fff8e4 42%, #b9ddff 65%);
+}
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(../images/lake.svg) center/100% 100% no-repeat;
+}
+.orb {
+  position: absolute;
+  left: 87%;
+  top: 21%;
+  transform: translate(-50%, -50%);
+  width: min(7vw, 11vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#fffdf1, #ffedac);
+  box-shadow: 0 0 58px 25px #fff3bd9e, 0 0 136px 50px #fff3bd66;
+}
+[data-theme="dark"] .sky { background: linear-gradient(#0b1737, #304b82 30%, #786999 44%, #364e81 58%, #1a3562 100%); }
+[data-theme="dark"] .sky::after { filter: brightness(.58); mix-blend-mode: luminosity; }
+[data-theme="dark"] .sky::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 70%;
+  background: radial-gradient(1.6px at 10% 12%, white, transparent),
+    radial-gradient(1.2px at 65% 85%, white, transparent),
+    radial-gradient(1px at 30% 52%, white, transparent),
+    radial-gradient(1px at 85% 20%, white, transparent);
+  background-size: 218px 141px;
+  opacity: .7;
+}
+[data-theme="dark"] .orb { background: #f4f4ff; box-shadow: 0 0 64px 10px #d9e7ff70; }
+
+/* Masthead */
+.topbar, .brand, .today, .heading, .progress, .toolbar, .filters,
+.to-do__form, .entry, .to-do__item, footer, .storage, .actions, .toast {
+  display: flex;
+  align-items: center;
+}
+.topbar {
+  margin: 0 6px clamp(22px, 3.4vh, 42px);
+  color: #152f59;
+  gap: 22px;
+}
+.brand {
+  gap: 10px;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -.05em;
+  margin-right: auto;
+}
+.today { gap: 9px; font-size: 15px; font-weight: 550; }
+.icon-button { width: 40px; height: 40px; flex: none; }
+#theme {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ffffffa6;
+  box-shadow: 0 2px 6px #3666a710;
+}
+[data-theme="dark"] .topbar { color: var(--ink); }
+[data-theme="dark"] #theme { background: #ffffff20; }

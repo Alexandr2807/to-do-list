@@ -1,0 +1,130 @@
+@media (min-width: 701px) and (max-height: 805px) {
+  body { padding-block: 22px; }
+  .topbar { margin-bottom: 18px; }
+  .to-do { padding-block: 26px 13px; }
+  .to-do__form { margin-top: 20px; }
+  .toolbar { margin-top: 13px; }
+  .to-do__item { min-height: clamp(60px, 8.6vh, 68px); }
+  footer { padding-top: 10px; }
+}
+@media (min-aspect-ratio: 2/1) {
+  .sky::after { height: 115%; top: -8%; }
+}
+@media (max-width: 940px) {
+  body { width: min(760px, 100% - 44px); }
+  .to-do { padding: 28px 30px 16px; }
+  .filters { gap: 18px; }
+  .sky::after { background-size: 150% 100%; }
+}
+@media (min-width: 701px) and (max-width: 850px) {
+  .sort span, .sort .chevron { display: none; }
+  .sort { width: 40px; margin-right: -6px; }
+}
+@media (max-width: 700px) {
+  #search-toggle { margin-left: auto; }
+  .shortcuts { display: none; }
+  .search-box { gap: 6px; padding-left: 10px; }
+  .matches { font-size: 12px; }
+  .choose-date { width: 38px; }
+  .due { font-size: 12px; }
+  .label { max-width: 140px; }
+  .choose-tag .label { max-width: 106px; }
+  body { width: calc(100% - 28px); padding-top: 18px; }
+  .topbar { margin: 0 5px 20px; gap: 12px; }
+  .brand { font-size: 22px; gap: 6px; }
+  .brand img { width: 32px; height: 32px; }
+  .today { font-size: 13px; gap: 6px; }
+  .today svg { width: 17px; }
+  #theme { width: 38px; height: 38px; }
+  .to-do { padding: 24px 20px 10px; border-radius: 22px; }
+  h1 { font-size: 30px; }
+  .progress { gap: 8px; }
+  .progress svg { width: 38px; height: 38px; }
+  .progress strong { font-size: 15px; }
+  .progress span { font-size: 11px; }
+  .entry, .to-do__form .primary { height: 50px; border-radius: 13px; }
+  .to-do__form { margin-top: 20px; gap: 8px; }
+  .to-do__form .primary { width: 50px; padding: 0; }
+  .to-do__form .primary svg { width: 25px; height: 25px; }
+  .to-do__form .primary span, .choose-tag .chevron { display: none; }
+  .to-do__input { padding-left: 12px; }
+  .choose-tag { margin: 0; padding: 0 11px; min-width: 42px; }
+  .toolbar { margin-top: 10px; flex-direction: column; align-items: stretch; }
+  .filters { gap: 24px; border-bottom: 1px solid var(--line); }
+  .filters button { font-size: 14px; gap: 4px; height: 52px; }
+  .filters span { font-size: 11px; min-width: 18px; padding: 1px 5px; }
+  .list-options { justify-content: space-between; gap: 8px; }
+  .list-options button { font-size: 13px; height: 46px; gap: 5px; }
+  .empty { padding: 34px 0 42px; }
+  .empty p { font-size: 14px; }
+  .to-do__item { min-height: 66px; gap: 9px; }
+  .to-do__item label { gap: 11px; font-size: 16px; }
+  .label { font-size: 12px; padding: 4px 8px; gap: 5px; }
+  .more { margin-right: -9px; }
+  footer { font-size: 12px; padding-top: 9px; }
+  .storage, .clear { gap: 5px; }
+  .sky { height: 100svh; }
+  .sky::after { background-size: 175% 100%; }
+}
+@media (min-width: 511px) and (max-width: 700px) {
+  .done-list .task-info { flex-direction: column; align-items: flex-end; gap: 4px; }
+}
+@media (max-width: 510px) {
+  .date-options button { font-size: 13px; }
+  .choose-tag .label { font-size: 0; gap: 0; padding: 8px; }
+  .choose-tag { padding: 0 8px 0 4px; min-width: 38px; }
+  .to-do__input { padding-right: 0; letter-spacing: -.025em; }
+  .to-do__item:has(.due:not([hidden])) label { align-items: flex-start; }
+  dialog { padding: 18px; }
+  dialog h2 { font-size: 21px; }
+  .actions { gap: 8px; }
+  .actions button { padding-inline: 12px; font-size: 14px; }
+  .to-do__item .label { min-width: 0; max-width: 100%; padding: 2px 8px; }
+  .task-info { position: absolute; bottom: 10px; left: 34px; max-width: calc(100% - 78px); gap: 9px; }
+  .done-list .completion { font-size: 12px; min-height: 22px; }
+  .topbar { margin-bottom: 66px; }
+  .sky { background: linear-gradient(#b2d8ff, #e1f3ff 120px, #b8e3ff 340px, #84bade); }
+  [data-theme="dark"] .sky { background: linear-gradient(#0b1737, #304b82 120px, #1d3754 340px); }
+  .sky::after {
+    height: 550px;
+    top: -78px;
+    background-size: 960px 100%;
+    background-position: left top;
+    mask-image: linear-gradient(black 67%, transparent 90%);
+  }
+  .orb { top: 88px; left: 75%; width: 38px; }
+  .today svg { display: none; }
+  .to-do { padding-inline: 16px; }
+  .filters button { font-size: 13px; }
+  .to-do__item { position: relative; gap: 0; min-height: 74px; padding-block: 12px; }
+  .to-do__item label { padding-right: 2px; }
+  .done-list label, .to-do__item:has(.label:not([hidden])) label { padding-bottom: 25px; }
+  .to-do__item input { align-self: flex-start; margin-top: 1px; }
+  .to-do__item label > svg { top: 2.5px; }
+  .to-do__list:not(.done-list) .to-do__item:has(.label[hidden]):has(.due[hidden]) input { align-self: center; margin: 0; }
+  .to-do__list:not(.done-list) .to-do__item:has(.label[hidden]):has(.due[hidden]) label > svg { top: auto; }
+  .more { height: 44px; width: 44px; margin-right: -10px; }
+  footer { flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+  .storage { min-height: 28px; }
+  .toast { font-size: 14px; gap: 8px; padding-left: 14px; }
+}
+@media (max-width: 380px) {
+  #deadline-dialog { padding-inline: 14px; }
+  .date-options { gap: 4px; }
+  .date-options button { padding: 0 4px; font-size: 12px; }
+  .tag-filter span { max-width: 88px; }
+  .list-options .chevron { display: none; }
+  .list-options button { font-size: 12px; gap: 4px; }
+  body { width: calc(100% - 18px); }
+  .to-do { padding-inline: 13px; }
+  h1 { font-size: 25px; }
+  .progress svg { width: 33px; height: 33px; }
+  .filters button { font-size: 12px; }
+  .today { font-size: 12px; }
+  .topbar { gap: 8px; }
+  .brand { font-size: 20px; }
+  .to-do__input { padding-inline: 10px 0; letter-spacing: -.025em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
