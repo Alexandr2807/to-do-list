@@ -73,7 +73,6 @@
       <div class="toolbar">
         <div class="filters" role="group" aria-label="Показать задачи">
           <button data-filter="all" aria-pressed="true">Все <span></span></button>
-          <button data-filter="active" aria-pressed="false">Активные <span></span></button>
           <button data-filter="done" aria-pressed="false">Выполненные <span></span></button>
         </div>
         <div class="list-options">
@@ -109,7 +108,10 @@
           <svg aria-hidden="true"><use href="#check"/></svg>
           <span class="to-do__item-text"></span>
         </label>
-        <button class="label" aria-controls="menu" aria-expanded="false"></button>
+        <div class="task-info">
+          <span class="completion">Выполнено</span>
+          <button class="label" aria-controls="menu" aria-expanded="false"></button>
+        </div>
         <button class="more icon-button" aria-expanded="false" aria-controls="menu" title="Действия с задачей">
           <svg aria-hidden="true"><use href="#more"/></svg>
         </button>

@@ -295,7 +295,19 @@ h2 { font-size: 24px; }
 }
 .to-do__item input:checked { background: #3973f5; border-color: #3973f5; }
 .to-do__item input:checked + svg { opacity: 1; transform: scale(1); }
-:checked ~ .to-do__item-text { color: var(--soft); text-decoration: line-through; }
+.to-do__list:not(.done-list) :checked ~ .to-do__item-text { color: var(--soft); text-decoration: line-through; }
+.task-info { display: flex; align-items: center; gap: 12px; }
+.to-do__list:not(.done-list) .task-info:has(.label[hidden]), .completion { display: none; }
+.done-list .completion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #117659;
+  font-size: 13px;
+  font-weight: 600;
+}
+.completion::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #20b484; }
+[data-theme="dark"] .completion { color: #69dfb7; }
 .more { color: #8391aa; margin-right: -6px; }
 .more svg { width: 22px; height: 22px; }
 .label {
@@ -504,7 +516,7 @@ textarea, select, #category-form input[name="title"] {
   .to-do__input { padding-left: 12px; }
   .choose-tag { margin: 0; padding: 0 11px; min-width: 42px; }
   .toolbar { margin-top: 10px; flex-direction: column; align-items: stretch; }
-  .filters { gap: 16px; justify-content: space-between; border-bottom: 1px solid var(--line); }
+  .filters { gap: 24px; border-bottom: 1px solid var(--line); }
   .filters button { font-size: 14px; gap: 4px; height: 52px; }
   .filters span { font-size: 11px; min-width: 18px; padding: 1px 5px; }
   .list-options { justify-content: space-between; gap: 8px; }
@@ -520,12 +532,17 @@ textarea, select, #category-form input[name="title"] {
   .sky { height: 100svh; }
   .sky::after { background-size: 175% 100%; }
 }
+@media (min-width: 511px) and (max-width: 700px) {
+  .done-list .task-info { flex-direction: column; align-items: flex-end; gap: 4px; }
+}
 @media (max-width: 510px) {
   dialog { padding: 18px; }
   dialog h2 { font-size: 21px; }
   .actions { gap: 8px; }
   .actions button { padding-inline: 12px; font-size: 14px; }
-  .to-do__item .label { max-width: calc(100% - 78px); }
+  .to-do__item .label { min-width: 0; max-width: 100%; padding: 2px 8px; }
+  .task-info { position: absolute; bottom: 10px; left: 34px; max-width: calc(100% - 78px); gap: 9px; }
+  .done-list .completion { font-size: 12px; min-height: 22px; }
   .topbar { margin-bottom: 66px; }
   .sky { background: linear-gradient(#b2d8ff, #e1f3ff 120px, #b8e3ff 340px, #84bade); }
   [data-theme="dark"] .sky { background: linear-gradient(#0b1737, #304b82 120px, #1d3754 340px); }
@@ -539,18 +556,14 @@ textarea, select, #category-form input[name="title"] {
   .orb { top: 88px; left: 75%; width: 38px; }
   .today svg { display: none; }
   .to-do { padding-inline: 16px; }
-  .filters { gap: 14px; }
   .filters button { font-size: 13px; }
-  .filters span { display: none; }
-  .filters [aria-pressed="true"] span { display: block; }
   .to-do__item { position: relative; gap: 0; min-height: 74px; padding-block: 12px; }
   .to-do__item label { padding-right: 2px; }
-  .to-do__item:has(.label:not([hidden])) label { padding-bottom: 25px; }
+  .done-list label, .to-do__item:has(.label:not([hidden])) label { padding-bottom: 25px; }
   .to-do__item input { align-self: flex-start; margin-top: 1px; }
   .to-do__item label svg { top: 2.5px; }
-  .to-do__item:has(.label[hidden]) input { align-self: center; margin: 0; }
-  .to-do__item:has(.label[hidden]) label svg { top: auto; }
-  .to-do__item .label { position: absolute; bottom: 10px; left: 34px; padding: 2px 8px; }
+  .to-do__list:not(.done-list) .to-do__item:has(.label[hidden]) input { align-self: center; margin: 0; }
+  .to-do__list:not(.done-list) .to-do__item:has(.label[hidden]) label svg { top: auto; }
   .more { height: 44px; width: 44px; margin-right: -10px; }
   footer { flex-wrap: wrap; justify-content: center; gap: 0 12px; }
   .storage { min-height: 28px; }
@@ -564,7 +577,6 @@ textarea, select, #category-form input[name="title"] {
   .to-do { padding-inline: 13px; }
   h1 { font-size: 25px; }
   .progress svg { width: 33px; height: 33px; }
-  .filters { gap: 11px; }
   .filters button { font-size: 12px; }
   .today { font-size: 12px; }
   .topbar { gap: 8px; }

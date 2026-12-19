@@ -1,6 +1,7 @@
 'use strict';
 
-const initialCategories = {
+// A previous version saved these IDs on tasks before categories were editable.
+const legacyCategories = {
   work: { name: 'Работа', color: '#4882f4' },
   personal: { name: 'Личное', color: '#9964ec' },
   home: { name: 'Дом', color: '#f39738' },
@@ -64,7 +65,7 @@ function loadCategories() {
       ));
     }
   } catch {}
-  return structuredClone(initialCategories);
+  return {};
 }
 
 function categoryName(id) {
@@ -73,7 +74,7 @@ function categoryName(id) {
 }
 
 function categoryChoices() {
-  const options = { none: noCategory };
+  const options = Object.keys(categories).length ? { none: noCategory } : {};
   for (const [id, category] of Object.entries(categories)) options[id] = category.name;
   return options;
 }
@@ -96,6 +97,9 @@ function loadTasks() {
       // The original app stored an array of plain strings.
       if (typeof item === 'string') return { text: item, done: false, tag: 'none' };
       if (typeof item?.text !== 'string') throw new Error('Invalid task');
+      if (Object.hasOwn(legacyCategories, item.tag) && !Object.hasOwn(categories, item.tag)) {
+        categories[item.tag] = legacyCategories[item.tag];
+      }
       return {
         text: item.text,
         done: item.done === true,
@@ -136,7 +140,7 @@ function tasksByTag() {
 }
 
 function visibleTasks(group = tasksByTag()) {
-  const result = group.filter(task => filter === 'all' || task.done === (filter === 'done'));
+  const result = group.filter(task => filter === 'all' || task.done);
   if (order === 'oldest') result.reverse();
   if (order === 'active') result.sort((a, b) => Number(a.done) - Number(b.done));
   if (order === 'name') result.sort((a, b) => a.text.localeCompare(b.text, 'ru', { numeric: true }));
@@ -191,7 +195,7 @@ function render() {
   closeMenu();
   const group = tasksByTag();
   const done = group.filter(item => item.done).length;
-  const counts = { all: group.length, active: group.length - done, done };
+  const counts = { all: group.length, done };
   tagFilterButton.querySelector('span').textContent = categoryName(tagFilter);
   tagFilterButton.title = 'Фильтр по категории. ' + categoryName(tagFilter);
   tagFilterButton.setAttribute('aria-label', tagFilterButton.title);
@@ -205,17 +209,17 @@ function render() {
   progress.style.strokeDasharray = percent + ' 100';
   progress.style.opacity = percent ? 1 : 0;
   clearButton.disabled = !done;
+  listElement.classList.toggle('done-list', filter === 'done');
   listElement.replaceChildren(...visibleTasks(group).map(createItem));
   empty.hidden = Boolean(listElement.childElementCount);
   if (!empty.hidden) {
     const messages = {
       all: ['Пока нет задач', 'Добавьте первую задачу в поле выше.'],
-      active: ['Всё сделано!', 'Активных задач больше нет.'],
       done: ['Нет выполненных задач', 'Отметьте готовую задачу галочкой.'],
     };
     const [title, description] = !group.length && tagFilter !== 'all'
       ? ['Задач не найдено', 'Добавьте задачу или выберите другую категорию.']
-      : messages[group.length ? filter : 'all'];
+      : messages[filter];
     resetTagButton.hidden = tagFilter === 'all';
     empty.querySelector('h2').textContent = title;
     empty.querySelector('p').textContent = description;
@@ -263,6 +267,7 @@ formElement.onsubmit = event => {
 
 function fillCategorySelect(selected) {
   const options = Object.entries(categoryChoices()).map(([value, name]) => new Option(name, value));
+  editor.elements.tag.closest('label').hidden = !options.length;
   editor.elements.tag.replaceChildren(...options);
   editor.elements.tag.value = selected;
 }
@@ -285,7 +290,7 @@ editor.onsubmit = event => {
   event.preventDefault();
   if (!validate(editor.elements.task)) return;
   editing.text = editor.elements.task.value.trim();
-  editing.tag = editor.elements.tag.value;
+  editing.tag = editor.elements.tag.value || 'none';
   dialog.close();
   update('Задача изменена');
   focusRow(visibleTasks().indexOf(editing), '.more');
@@ -419,7 +424,7 @@ categoryForm.querySelectorAll('.cancel, .heading button').forEach(button => {
 });
 
 function syncCategorySelection() {
-  if (tagFilter !== 'none' && !Object.hasOwn(categories, tagFilter)) tagFilter = 'all';
+  if (!Object.hasOwn(categoryChoices(), tagFilter)) tagFilter = 'all';
   selectTag(Object.hasOwn(categories, draftTag) ? draftTag : 'none');
 }
 
@@ -436,7 +441,7 @@ function editCategory(id, onCreate) {
   categoryForm.onsubmit = event => {
     event.preventDefault();
     const name = categoryTitle.value.trim().replace(/\s+/g, ' ');
-    const names = { all: allCategories, ...categoryChoices() };
+    const names = { all: allCategories, none: noCategory, ...categoryChoices() };
     const duplicate = Object.entries(names).some(([key, value]) =>
       key !== id && value.localeCompare(name, 'ru', { sensitivity: 'accent' }) === 0
     );
@@ -606,8 +611,8 @@ window.addEventListener('storage', event => {
     categoryDialog.close();
     removal.close();
     categories = loadCategories();
-    syncCategorySelection();
     tasks = loadTasks();
+    syncCategorySelection();
     render();
     status.textContent = 'Список обновлён в другой вкладке';
   }
