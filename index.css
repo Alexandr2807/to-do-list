@@ -353,10 +353,20 @@ footer { padding-top: 15px; gap: 10px; color: var(--muted); font-size: 14px; }
   padding: 6px;
 }
 #menu button { width: 100%; padding: 11px; gap: 11px; justify-content: flex-start; font-size: 15px; text-align: left; overflow-wrap: anywhere; }
-#menu.category-menu { width: min(292px, 100vw - 24px); max-height: min(446px, 100dvh - 24px); }
+#menu.category-menu { width: min(330px, 100vw - 24px); max-height: min(446px, 100dvh - 24px); }
 #menu.category-menu > div { display: flex; align-items: center; gap: 2px; }
-#menu .edit-category { width: 42px; height: 42px; color: var(--muted); flex: none; }
-#menu .edit-category svg { width: 17px; }
+#menu .edit-category, #menu .delete-category {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  justify-content: center;
+  color: var(--muted);
+}
+#menu .edit-category svg, #menu .delete-category svg { width: 17px; height: 17px; }
+#menu .delete-category:is(:hover, :focus-visible) {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--panel));
+}
 #menu .new-category { position: sticky; top: 0; background: var(--panel); box-shadow: 0 -7px var(--panel), 0 1px var(--line); }
 #menu.category-menu button { scroll-margin-top: 48px; }
 .new-category { color: var(--accent); font-weight: 600; min-height: 42px; font-size: 14px; }
@@ -414,7 +424,6 @@ textarea, select, #category-form input[name="title"] {
 .custom-color span { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 .category-preview { background: var(--field); text-align: center; padding: 15px; border-radius: 12px; }
 .category-preview .label { max-width: 100%; overflow-wrap: anywhere; }
-#category-form .danger { margin-right: auto; margin-left: -6px; }
 #confirm-removal p { margin-top: 12px; overflow-wrap: anywhere; }
 #confirm-removal .primary { background: #c43748; }
 .toast {

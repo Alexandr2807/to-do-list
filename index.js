@@ -425,11 +425,6 @@ function syncCategorySelection() {
 
 function editCategory(id, onCreate) {
   const category = categories[id];
-  const deleteButton = categoryForm.querySelector('.danger');
-  categoryDialog.setAttribute('aria-labelledby', 'category-title');
-  categoryForm.hidden = false;
-  removal.hidden = true;
-  deleteButton.hidden = !category;
   categoryForm.querySelector('h2').textContent = category ? 'Изменить категорию' : 'Новая категория';
   categoryForm.querySelector('.primary').textContent = category ? 'Сохранить' : 'Создать';
   categoryTitle.value = category?.name ?? '';
@@ -459,29 +454,24 @@ function editCategory(id, onCreate) {
     if (!id) onCreate(key);
     status.textContent = id ? 'Категория изменена' : 'Категория создана';
   };
+}
 
-  deleteButton.onclick = () => {
-    categoryForm.hidden = true;
-    removal.hidden = false;
-    categoryDialog.setAttribute('aria-labelledby', 'removal-title');
-    removal.querySelector('p').textContent = 'Категория «' + category.name + '» исчезнет. Все задачи из неё останутся в списке без категории.';
-    removal.querySelector('.cancel').focus();
-  };
-  removal.querySelector('.cancel').onclick = () => {
-    categoryDialog.setAttribute('aria-labelledby', 'category-title');
-    categoryForm.hidden = false;
-    removal.hidden = true;
-    deleteButton.focus();
-  };
+removal.querySelector('.cancel').onclick = () => removal.close();
+
+function confirmCategoryRemoval(id) {
+  removal.querySelector('p').textContent = 'Категория «' + categories[id].name + '» исчезнет. Все задачи из неё останутся в списке без категории.';
+  removal.showModal();
   removal.querySelector('.primary').onclick = () => {
     delete categories[id];
     for (const task of tasks) {
       if (task.tag === id) task.tag = 'none';
     }
-    categoryDialog.close();
+    removal.close();
+    closeMenu(true);
     saveTasks(true);
     syncCategorySelection();
     render();
+    if (document.activeElement === document.body) tagFilterButton.focus({ preventScroll: true });
     status.textContent = 'Категория удалена. Задачи сохранены.';
   };
 }
@@ -538,7 +528,13 @@ function openMenu(anchor, options) {
         closeMenu(true);
         editCategory(option.tag);
       };
-      row.append(button, edit);
+      const remove = document.createElement('button');
+      remove.title = 'Удалить категорию «' + option.title + '»';
+      remove.setAttribute('aria-label', remove.title);
+      remove.className = 'delete-category';
+      remove.append(menuIcon('trash'));
+      remove.onclick = () => confirmCategoryRemoval(option.tag);
+      row.append(button, edit, remove);
       menu.append(row);
     } else {
       menu.append(button);
@@ -572,6 +568,7 @@ menu.onkeydown = event => {
   if (event.key === 'Tab') closeMenu(true);
 };
 document.addEventListener('pointerdown', event => {
+  if (removal.open) return;
   if (!menu.contains(event.target) && !trigger?.contains(event.target)) closeMenu();
 });
 window.addEventListener('resize', () => closeMenu());
@@ -607,6 +604,7 @@ window.addEventListener('storage', event => {
     hideToast();
     dialog.close();
     categoryDialog.close();
+    removal.close();
     categories = loadCategories();
     syncCategorySelection();
     tasks = loadTasks();

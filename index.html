@@ -148,18 +148,17 @@
         </fieldset>
         <div class="category-preview"><span class="label"></span></div>
         <div class="actions">
-          <button type="button" class="danger icon-button" title="Удалить категорию" aria-label="Удалить категорию"><svg aria-hidden="true"><use href="#trash"/></svg></button>
           <button type="button" class="cancel">Отмена</button>
           <button class="primary">Создать</button>
         </div>
       </form>
-      <div id="confirm-removal" hidden>
-        <h2 id="removal-title">Удалить категорию?</h2>
-        <p></p>
-        <div class="actions">
-          <button class="cancel">Отмена</button>
-          <button class="primary">Удалить</button>
-        </div>
+    </dialog>
+    <dialog id="confirm-removal" aria-labelledby="removal-title" aria-describedby="removal-description">
+      <h2 id="removal-title">Удалить категорию?</h2>
+      <p id="removal-description"></p>
+      <div class="actions">
+        <button class="cancel" autofocus>Отмена</button>
+        <button class="primary">Удалить</button>
       </div>
     </dialog>
     <div class="toast" hidden>
