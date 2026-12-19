@@ -22,6 +22,7 @@
       <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
       <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
       <symbol id="tag" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2-2h7.2a2 2 0 0 1 1.4.6l7.2 7.3a2 2 0 0 1 0 2.8l-7.1 7.1a2 2 0 0 1-2.8 0l-7.3-7.2a2 2 0 0 1-.6-1.4Z"/><circle cx="8" cy="8" r="1.25"/></symbol>
+      <symbol id="funnel" viewBox="0 0 24 24"><path d="M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v1l-7 8v5l-4 2v-7L3 6Z"/></symbol>
       <symbol id="sort" viewBox="0 0 24 24"><path d="M8 20V4m-4 4 4-4 4 4m4-4v16m-4-4 4 4 4-4"/></symbol>
       <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="more" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol>
@@ -75,17 +76,25 @@
           <button data-filter="active" aria-pressed="false">Активные <span></span></button>
           <button data-filter="done" aria-pressed="false">Выполненные <span></span></button>
         </div>
-        <button class="sort" aria-expanded="false" aria-controls="menu">
-          <svg aria-hidden="true"><use href="#sort"/></svg>
-          <span>Сначала новые</span>
-          <svg class="chevron" aria-hidden="true"><use href="#chevron"/></svg>
-        </button>
+        <div class="list-options">
+          <button class="tag-filter" aria-expanded="false" aria-controls="menu">
+            <svg aria-hidden="true"><use href="#funnel"/></svg>
+            <span>Все метки</span>
+            <svg class="chevron" aria-hidden="true"><use href="#chevron"/></svg>
+          </button>
+          <button class="sort" aria-expanded="false" aria-controls="menu">
+            <svg aria-hidden="true"><use href="#sort"/></svg>
+            <span>Сначала новые</span>
+            <svg class="chevron" aria-hidden="true"><use href="#chevron"/></svg>
+          </button>
+        </div>
       </div>
       <ul class="to-do__list" aria-label="Список задач"></ul>
       <div class="empty" hidden>
         <img src="./images/plane.svg" width="50" height="50" alt="">
         <h2></h2>
         <p></p>
+        <button class="reset-tag" hidden>Сбросить фильтр по метке</button>
       </div>
       <footer>
         <div class="storage"><svg aria-hidden="true"><use href="#cloud"/></svg><span>Сохранено в браузере</span></div>

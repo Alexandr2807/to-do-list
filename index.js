@@ -14,13 +14,7 @@ const orders = {
   active: 'Сначала активные',
   name: 'По алфавиту',
 };
-const examples = [
-  { text: 'Подготовить презентацию', tag: 'work', done: false },
-  { text: 'Записаться к стоматологу', tag: 'health', done: false },
-  { text: 'Купить продукты на ужин', tag: 'home', done: false },
-  { text: 'Прочитать 20 страниц книги', tag: 'personal', done: true },
-  { text: 'Ответить на письма', tag: 'work', done: true },
-];
+const tagOptions = { all: 'Все метки', ...tags };
 
 const listElement = document.querySelector('.to-do__list');
 const template = document.getElementById('to-do__item-template');
@@ -28,6 +22,8 @@ const formElement = document.querySelector('.to-do__form');
 const inputElement = formElement.elements.task;
 const tagButton = document.querySelector('.choose-tag');
 const filters = document.querySelectorAll('[data-filter]');
+const tagFilterButton = document.querySelector('.tag-filter');
+const resetTagButton = document.querySelector('.reset-tag');
 const sortButton = document.querySelector('.sort');
 const clearButton = document.querySelector('.clear');
 const progress = document.querySelector('.value');
@@ -42,6 +38,7 @@ const status = document.querySelector('[role="status"]');
 const theme = document.querySelector('#theme');
 
 let filter = 'all';
+let tagFilter = 'all';
 let order = 'newest';
 let draftTag = 'none';
 let editing = null;
@@ -60,7 +57,7 @@ function loadTasks() {
   let raw;
   try {
     raw = localStorage.getItem('tasks');
-    if (raw === null) return examples.map(item => ({ ...item }));
+    if (raw === null) return [];
     const saved = JSON.parse(raw);
     if (!Array.isArray(saved)) throw new Error('Invalid list');
     return saved.map(item => {
@@ -101,8 +98,12 @@ function update(message) {
   status.textContent = message;
 }
 
-function visibleTasks() {
-  const result = tasks.filter(task => filter === 'all' || task.done === (filter === 'done'));
+function tasksByTag() {
+  return tagFilter === 'all' ? tasks : tasks.filter(task => task.tag === tagFilter);
+}
+
+function visibleTasks(group = tasksByTag()) {
+  const result = group.filter(task => filter === 'all' || task.done === (filter === 'done'));
   if (order === 'oldest') result.reverse();
   if (order === 'active') result.sort((a, b) => Number(a.done) - Number(b.done));
   if (order === 'name') result.sort((a, b) => a.text.localeCompare(b.text, 'ru', { numeric: true }));
@@ -134,7 +135,7 @@ function createItem(item, index) {
   label.onclick = () => choices(label, tags, item.tag, tag => {
     item.tag = tag;
     update('Метка изменена');
-    focusRow(index, tag === 'none' ? '.more' : '.label');
+    focusRow(index, tag === 'none' || tagFilter !== 'all' ? '.more' : '.label');
   });
   more.onclick = () => openMenu(more, [
     { title: 'Изменить', icon: 'edit', action: () => editTask(item) },
@@ -151,18 +152,22 @@ function focusRow(index, selector) {
 
 function render() {
   closeMenu();
-  const done = tasks.filter(item => item.done).length;
-  const counts = { all: tasks.length, active: tasks.length - done, done };
+  const group = tasksByTag();
+  const done = group.filter(item => item.done).length;
+  const counts = { all: group.length, active: group.length - done, done };
+  tagFilterButton.querySelector('span').textContent = tagOptions[tagFilter];
+  tagFilterButton.setAttribute('aria-label', 'Фильтр по метке. ' + tagOptions[tagFilter]);
+  tagFilterButton.dataset.tag = tagFilter;
   filters.forEach(button => {
     button.setAttribute('aria-pressed', button.dataset.filter === filter);
     button.querySelector('span').textContent = counts[button.dataset.filter];
   });
-  fraction.textContent = done + ' из ' + tasks.length;
-  const percent = tasks.length ? 100 * done / tasks.length : 0;
+  fraction.textContent = done + ' из ' + group.length;
+  const percent = group.length ? 100 * done / group.length : 0;
   progress.style.strokeDasharray = percent + ' 100';
   progress.style.opacity = percent ? 1 : 0;
   clearButton.disabled = !done;
-  listElement.replaceChildren(...visibleTasks().map(createItem));
+  listElement.replaceChildren(...visibleTasks(group).map(createItem));
   empty.hidden = Boolean(listElement.childElementCount);
   if (!empty.hidden) {
     const messages = {
@@ -170,7 +175,10 @@ function render() {
       active: ['Всё сделано!', 'Активных задач больше нет.'],
       done: ['Нет выполненных задач', 'Отметьте готовую задачу галочкой.'],
     };
-    const [title, description] = messages[tasks.length ? filter : 'all'];
+    const [title, description] = !group.length && tagFilter !== 'all'
+      ? ['Задач не найдено', 'Добавьте задачу или выберите другую метку.']
+      : messages[group.length ? filter : 'all'];
+    resetTagButton.hidden = tagFilter === 'all';
     empty.querySelector('h2').textContent = title;
     empty.querySelector('p').textContent = description;
   }
@@ -180,6 +188,7 @@ function addTask(text, tag) {
   const task = { text, tag, done: false };
   tasks.unshift(task);
   if (filter === 'done') filter = 'all';
+  if (tagFilter !== 'all' && tagFilter !== tag) tagFilter = 'all';
   update('Задача добавлена');
   const row = listElement.children[visibleTasks().indexOf(task)];
   row.scrollIntoView({ block: 'nearest' });
@@ -210,7 +219,7 @@ formElement.onsubmit = event => {
   if (!validate(inputElement)) return;
   addTask(inputElement.value.trim(), draftTag);
   inputElement.value = '';
-  selectTag('none');
+  selectTag(tagFilter === 'all' ? 'none' : tagFilter);
   inputElement.focus({ preventScroll: true });
 };
 
@@ -278,7 +287,7 @@ toast.onpointerenter = () => clearTimeout(undoTimer);
 toast.onpointerleave = scheduleDismiss;
 toast.addEventListener('focusin', () => clearTimeout(undoTimer));
 toast.addEventListener('focusout', scheduleDismiss);
-clearButton.onclick = () => removeTasks(tasks.filter(item => item.done));
+clearButton.onclick = () => removeTasks(tasksByTag().filter(item => item.done));
 
 filters.forEach(button => {
   button.onclick = () => {
@@ -286,6 +295,17 @@ filters.forEach(button => {
     render();
   };
 });
+function filterByTag(value) {
+  tagFilter = value;
+  selectTag(value === 'all' ? 'none' : value);
+  render();
+  status.textContent = tagOptions[value] + '. Задач в списке: ' + listElement.childElementCount;
+}
+tagFilterButton.onclick = () => choices(tagFilterButton, tagOptions, tagFilter, filterByTag);
+resetTagButton.onclick = () => {
+  filterByTag('all');
+  tagFilterButton.focus();
+};
 sortButton.onclick = () => choices(sortButton, orders, order, value => {
   order = value;
   sortButton.querySelector('span').textContent = orders[order];
@@ -297,7 +317,7 @@ sortButton.setAttribute('aria-label', 'Сортировка. ' + orders[order]);
 function choices(button, options, current, onSelect) {
   openMenu(button, Object.entries(options).map(([key, title]) => ({
     title,
-    tag: options === tags && key !== 'none' ? key : null,
+    tag: Object.hasOwn(tags, key) && key !== 'none' ? key : null,
     selected: key === current,
     action: () => onSelect(key),
   })));
