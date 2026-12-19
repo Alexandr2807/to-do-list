@@ -1,20 +1,21 @@
 'use strict';
 
-const tags = {
-  none: 'Без метки',
-  work: 'Работа',
-  personal: 'Личное',
-  home: 'Дом',
-  health: 'Здоровье',
-  study: 'Учёба',
+const initialCategories = {
+  work: { name: 'Работа', color: '#4882f4' },
+  personal: { name: 'Личное', color: '#9964ec' },
+  home: { name: 'Дом', color: '#f39738' },
+  health: { name: 'Здоровье', color: '#28b48a' },
+  study: { name: 'Учёба', color: '#ee6b90' },
 };
+const categoryKey = 'planner.categories';
+const noCategory = 'Без категории';
+const allCategories = 'Все категории';
 const orders = {
   newest: 'Сначала новые',
   oldest: 'Сначала старые',
   active: 'Сначала активные',
   name: 'По алфавиту',
 };
-const tagOptions = { all: 'Все метки', ...tags };
 
 const listElement = document.querySelector('.to-do__list');
 const template = document.getElementById('to-do__item-template');
@@ -33,6 +34,11 @@ const storageState = document.querySelector('.storage');
 const menu = document.getElementById('menu');
 const dialog = document.querySelector('dialog');
 const editor = document.querySelector('#edit-form');
+const categoryDialog = document.querySelector('#category-dialog');
+const categoryForm = document.querySelector('#category-form');
+const categoryTitle = categoryForm.elements.title;
+const colorInput = categoryForm.elements.color;
+const removal = document.querySelector('#confirm-removal');
 const toast = document.querySelector('.toast');
 const status = document.querySelector('[role="status"]');
 const theme = document.querySelector('#theme');
@@ -44,7 +50,33 @@ let draftTag = 'none';
 let editing = null;
 let trigger = null;
 let undoTimer;
+let categories = loadCategories();
 let tasks = loadTasks();
+
+function loadCategories() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(categoryKey));
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+      return Object.fromEntries(Object.entries(saved).filter(([id, category]) =>
+        /^[a-z0-9-]+$/.test(id) && !['all', 'none'].includes(id) &&
+        typeof category?.name === 'string' && category.name.trim() &&
+        /^#[a-f0-9]{6}$/i.test(category.color)
+      ));
+    }
+  } catch {}
+  return structuredClone(initialCategories);
+}
+
+function categoryName(id) {
+  if (id === 'all') return allCategories;
+  return categories[id]?.name ?? noCategory;
+}
+
+function categoryChoices() {
+  const options = { none: noCategory };
+  for (const [id, category] of Object.entries(categories)) options[id] = category.name;
+  return options;
+}
 
 function storageMessage(message = '') {
   storageState.classList.toggle('error', Boolean(message));
@@ -67,7 +99,7 @@ function loadTasks() {
       return {
         text: item.text,
         done: item.done === true,
-        tag: Object.hasOwn(tags, item.tag) ? item.tag : 'none',
+        tag: Object.hasOwn(categories, item.tag) ? item.tag : 'none',
       };
     });
   } catch {
@@ -83,8 +115,9 @@ function loadTasks() {
   }
 }
 
-function saveTasks() {
+function saveTasks(saveCategories = false) {
   try {
+    if (saveCategories) localStorage.setItem(categoryKey, JSON.stringify(categories));
     localStorage.setItem('tasks', JSON.stringify(tasks));
     storageMessage();
   } catch {
@@ -112,7 +145,11 @@ function visibleTasks(group = tasksByTag()) {
 
 function setLabel(label, tag) {
   label.hidden = tag === 'none';
-  label.textContent = tags[tag];
+  const text = document.createElement('span');
+  text.textContent = categoryName(tag);
+  label.replaceChildren(text);
+  label.title = categoryName(tag);
+  label.style.setProperty('--dot', categories[tag]?.color ?? '');
   label.dataset.tag = tag;
 }
 
@@ -123,7 +160,7 @@ function createItem(item, index) {
   const more = row.querySelector('.more');
   row.querySelector('.to-do__item-text').textContent = item.text;
   setLabel(label, item.tag);
-  label.setAttribute('aria-label', 'Изменить метку «' + tags[item.tag] + '» для задачи «' + item.text + '»');
+  label.setAttribute('aria-label', 'Изменить категорию «' + categoryName(item.tag) + '» для задачи «' + item.text + '»');
   more.setAttribute('aria-label', 'Действия с задачей «' + item.text + '»');
   check.checked = item.done;
   check.onchange = () => {
@@ -132,9 +169,9 @@ function createItem(item, index) {
     update(item.done ? 'Задача выполнена' : 'Задача снова активна');
     if (keyboard) focusRow(index, 'input');
   };
-  label.onclick = () => choices(label, tags, item.tag, tag => {
+  label.onclick = () => chooseCategory(label, item.tag, tag => {
     item.tag = tag;
-    update('Метка изменена');
+    update('Категория изменена');
     focusRow(index, tag === 'none' || tagFilter !== 'all' ? '.more' : '.label');
   });
   more.onclick = () => openMenu(more, [
@@ -155,8 +192,9 @@ function render() {
   const group = tasksByTag();
   const done = group.filter(item => item.done).length;
   const counts = { all: group.length, active: group.length - done, done };
-  tagFilterButton.querySelector('span').textContent = tagOptions[tagFilter];
-  tagFilterButton.setAttribute('aria-label', 'Фильтр по метке. ' + tagOptions[tagFilter]);
+  tagFilterButton.querySelector('span').textContent = categoryName(tagFilter);
+  tagFilterButton.title = 'Фильтр по категории. ' + categoryName(tagFilter);
+  tagFilterButton.setAttribute('aria-label', tagFilterButton.title);
   tagFilterButton.dataset.tag = tagFilter;
   filters.forEach(button => {
     button.setAttribute('aria-pressed', button.dataset.filter === filter);
@@ -176,7 +214,7 @@ function render() {
       done: ['Нет выполненных задач', 'Отметьте готовую задачу галочкой.'],
     };
     const [title, description] = !group.length && tagFilter !== 'all'
-      ? ['Задач не найдено', 'Добавьте задачу или выберите другую метку.']
+      ? ['Задач не найдено', 'Добавьте задачу или выберите другую категорию.']
       : messages[group.length ? filter : 'all'];
     resetTagButton.hidden = tagFilter === 'all';
     empty.querySelector('h2').textContent = title;
@@ -205,12 +243,12 @@ function validate(field) {
 function selectTag(tag) {
   draftTag = tag;
   setLabel(tagButton.querySelector('.label'), tag);
-  tagButton.title = 'Выбрать метку. Сейчас «' + tags[tag] + '»';
+  tagButton.title = 'Выбрать категорию. Сейчас «' + categoryName(tag) + '»';
   tagButton.setAttribute('aria-label', tagButton.title);
 }
 
 inputElement.oninput = () => inputElement.setCustomValidity('');
-tagButton.onclick = () => choices(tagButton, tags, draftTag, tag => {
+tagButton.onclick = () => chooseCategory(tagButton, draftTag, tag => {
   selectTag(tag);
   inputElement.focus();
 });
@@ -223,14 +261,16 @@ formElement.onsubmit = event => {
   inputElement.focus({ preventScroll: true });
 };
 
-for (const [value, name] of Object.entries(tags)) {
-  editor.elements.tag.add(new Option(name, value));
+function fillCategorySelect(selected) {
+  const options = Object.entries(categoryChoices()).map(([value, name]) => new Option(name, value));
+  editor.elements.tag.replaceChildren(...options);
+  editor.elements.tag.value = selected;
 }
 function editTask(item) {
   editing = item;
   editor.elements.task.setCustomValidity('');
   editor.elements.task.value = item.text;
-  editor.elements.tag.value = item.tag;
+  fillCategorySelect(item.tag);
   dialog.showModal();
   editor.elements.task.focus();
 }
@@ -250,7 +290,8 @@ editor.onsubmit = event => {
   update('Задача изменена');
   focusRow(visibleTasks().indexOf(editing), '.more');
 };
-editor.querySelectorAll('button[type="button"]').forEach(button => {
+editor.querySelector('.new-category').onclick = () => editCategory(null, fillCategorySelect);
+editor.querySelectorAll('.cancel, .icon-button').forEach(button => {
   button.onclick = () => dialog.close();
 });
 
@@ -268,6 +309,9 @@ function removeTasks(removed, index) {
     const beforeRemoval = new Set(original);
     const added = tasks.filter(item => !beforeRemoval.has(item));
     tasks = [...added, ...original];
+    for (const task of tasks) {
+      if (!Object.hasOwn(categories, task.tag)) task.tag = 'none';
+    }
     hideToast();
     update('Удаление отменено');
   };
@@ -299,9 +343,9 @@ function filterByTag(value) {
   tagFilter = value;
   selectTag(value === 'all' ? 'none' : value);
   render();
-  status.textContent = tagOptions[value] + '. Задач в списке: ' + listElement.childElementCount;
+  status.textContent = categoryName(value) + '. Задач в списке: ' + listElement.childElementCount;
 }
-tagFilterButton.onclick = () => choices(tagFilterButton, tagOptions, tagFilter, filterByTag);
+tagFilterButton.onclick = () => chooseCategory(tagFilterButton, tagFilter, filterByTag);
 resetTagButton.onclick = () => {
   filterByTag('all');
   tagFilterButton.focus();
@@ -314,13 +358,132 @@ sortButton.onclick = () => choices(sortButton, orders, order, value => {
 });
 sortButton.setAttribute('aria-label', 'Сортировка. ' + orders[order]);
 
+function chooseCategory(button, current, onSelect) {
+  const options = categoryChoices();
+  const values = button === tagFilterButton ? { all: allCategories, ...options } : options;
+  const items = Object.entries(values).map(([key, title]) => ({
+    title,
+    tag: categories[key] ? key : null,
+    selected: key === current,
+    action: () => onSelect(key),
+  }));
+  items.unshift({
+    title: 'Создать категорию',
+    icon: 'plus',
+    action: () => editCategory(null, onSelect),
+  });
+  openMenu(button, items);
+}
+
 function choices(button, options, current, onSelect) {
   openMenu(button, Object.entries(options).map(([key, title]) => ({
     title,
-    tag: Object.hasOwn(tags, key) && key !== 'none' ? key : null,
     selected: key === current,
     action: () => onSelect(key),
   })));
+}
+
+// Category IDs stay stable when the display name or color changes.
+const palette = {
+  '#4882f4': 'Синий', '#9964ec': 'Фиолетовый', '#ee6b90': 'Розовый',
+  '#e95050': 'Красный', '#f39738': 'Оранжевый', '#efc22b': 'Жёлтый',
+  '#28b48a': 'Зелёный', '#16acc8': 'Бирюзовый',
+};
+for (const [color, name] of Object.entries(palette)) {
+  const swatch = document.createElement('button');
+  swatch.type = 'button';
+  swatch.title = name;
+  swatch.setAttribute('aria-label', name);
+  swatch.value = color;
+  swatch.style.setProperty('--swatch', color);
+  swatch.onclick = () => {
+    colorInput.value = color;
+    previewCategory();
+  };
+  categoryForm.querySelector('.palette').append(swatch);
+}
+
+function previewCategory() {
+  categoryTitle.setCustomValidity('');
+  const preview = categoryForm.querySelector('.label');
+  preview.textContent = categoryTitle.value.trim() || 'Название категории';
+  preview.style.setProperty('--dot', colorInput.value);
+  categoryForm.querySelector('.custom-color span').textContent = colorInput.value.toUpperCase();
+  categoryForm.querySelectorAll('.palette button').forEach(button => {
+    button.setAttribute('aria-pressed', button.value === colorInput.value);
+  });
+}
+categoryForm.oninput = previewCategory;
+categoryForm.querySelectorAll('.cancel, .heading button').forEach(button => {
+  button.onclick = () => categoryDialog.close();
+});
+
+function syncCategorySelection() {
+  if (tagFilter !== 'none' && !Object.hasOwn(categories, tagFilter)) tagFilter = 'all';
+  selectTag(Object.hasOwn(categories, draftTag) ? draftTag : 'none');
+}
+
+function editCategory(id, onCreate) {
+  const category = categories[id];
+  const deleteButton = categoryForm.querySelector('.danger');
+  categoryDialog.setAttribute('aria-labelledby', 'category-title');
+  categoryForm.hidden = false;
+  removal.hidden = true;
+  deleteButton.hidden = !category;
+  categoryForm.querySelector('h2').textContent = category ? 'Изменить категорию' : 'Новая категория';
+  categoryForm.querySelector('.primary').textContent = category ? 'Сохранить' : 'Создать';
+  categoryTitle.value = category?.name ?? '';
+  colorInput.value = category?.color ?? '#4882f4';
+  previewCategory();
+  categoryDialog.showModal();
+  categoryTitle.focus();
+
+  categoryForm.onsubmit = event => {
+    event.preventDefault();
+    const name = categoryTitle.value.trim().replace(/\s+/g, ' ');
+    const names = { all: allCategories, ...categoryChoices() };
+    const duplicate = Object.entries(names).some(([key, value]) =>
+      key !== id && value.localeCompare(name, 'ru', { sensitivity: 'accent' }) === 0
+    );
+    if (!name || duplicate) {
+      categoryTitle.setCustomValidity(name ? 'Такое название уже занято' : 'Введите название категории');
+      categoryTitle.reportValidity();
+      return;
+    }
+    const key = id ?? crypto.randomUUID();
+    categories[key] = { name, color: colorInput.value };
+    categoryDialog.close();
+    saveTasks(true);
+    syncCategorySelection();
+    render();
+    if (!id) onCreate(key);
+    status.textContent = id ? 'Категория изменена' : 'Категория создана';
+  };
+
+  deleteButton.onclick = () => {
+    categoryForm.hidden = true;
+    removal.hidden = false;
+    categoryDialog.setAttribute('aria-labelledby', 'removal-title');
+    removal.querySelector('p').textContent = 'Категория «' + category.name + '» исчезнет. Все задачи из неё останутся в списке без категории.';
+    removal.querySelector('.cancel').focus();
+  };
+  removal.querySelector('.cancel').onclick = () => {
+    categoryDialog.setAttribute('aria-labelledby', 'category-title');
+    categoryForm.hidden = false;
+    removal.hidden = true;
+    deleteButton.focus();
+  };
+  removal.querySelector('.primary').onclick = () => {
+    delete categories[id];
+    for (const task of tasks) {
+      if (task.tag === id) task.tag = 'none';
+    }
+    categoryDialog.close();
+    saveTasks(true);
+    syncCategorySelection();
+    render();
+    status.textContent = 'Категория удалена. Задачи сохранены.';
+  };
 }
 
 function closeMenu(restoreFocus = false) {
@@ -332,43 +495,69 @@ function closeMenu(restoreFocus = false) {
   menu.replaceChildren();
 }
 
+function menuIcon(name) {
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS(icon.namespaceURI, 'use');
+  use.setAttribute('href', '#' + name);
+  icon.setAttribute('aria-hidden', 'true');
+  icon.append(use);
+  return icon;
+}
+
 function openMenu(anchor, options) {
   if (trigger === anchor) return closeMenu(true);
   closeMenu();
   trigger = anchor;
   trigger.setAttribute('aria-expanded', 'true');
+  menu.classList.toggle('category-menu', options[0].icon === 'plus');
   for (const option of options) {
     const button = document.createElement('button');
     button.textContent = option.title;
-    if (option.tag) button.dataset.tag = option.tag;
+    if (option.icon === 'plus') button.className = 'new-category';
     if (option.icon === 'trash') button.className = 'danger';
     if (option.selected) {
       button.className = 'selected';
       button.setAttribute('aria-current', 'true');
+      button.append(menuIcon('check'));
     }
-    if (option.selected || option.icon) {
-      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      const use = document.createElementNS(icon.namespaceURI, 'use');
-      use.setAttribute('href', '#' + (option.icon || 'check'));
-      icon.setAttribute('aria-hidden', 'true');
-      icon.append(use);
-      if (option.icon) button.prepend(icon);
-      else button.append(icon);
-    }
+    if (option.icon) button.prepend(menuIcon(option.icon));
     button.onclick = () => {
       closeMenu(true);
       option.action();
     };
-    menu.append(button);
+    if (option.tag) {
+      button.dataset.tag = option.tag;
+      button.style.setProperty('--dot', categories[option.tag].color);
+      const row = document.createElement('div');
+      const edit = document.createElement('button');
+      edit.title = 'Изменить категорию «' + option.title + '»';
+      edit.setAttribute('aria-label', edit.title);
+      edit.className = 'edit-category';
+      edit.append(menuIcon('edit'));
+      edit.onclick = () => {
+        closeMenu(true);
+        editCategory(option.tag);
+      };
+      row.append(button, edit);
+      menu.append(row);
+    } else {
+      menu.append(button);
+    }
   }
   menu.hidden = false;
+  menu.scrollTop = 0;
   const rect = anchor.getBoundingClientRect();
   const below = rect.bottom + 5;
   const above = rect.top - menu.offsetHeight - 5;
-  const top = below + menu.offsetHeight < innerHeight - 8 ? below : above;
+  const top = below + menu.offsetHeight < innerHeight - 8 ? below :
+    above >= 8 ? above : (innerHeight - menu.offsetHeight) / 2;
   menu.style.top = Math.max(8, top) + 'px';
   menu.style.left = Math.max(8, Math.min(rect.right, innerWidth - 8) - menu.offsetWidth) + 'px';
-  (menu.querySelector('.selected') || menu.firstElementChild).focus({ preventScroll: true });
+  const selected = menu.querySelector('.selected') || menu.firstElementChild;
+  selected.focus({ preventScroll: true });
+  if (selected.getBoundingClientRect().bottom > menu.getBoundingClientRect().bottom) {
+    selected.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 menu.onkeydown = event => {
@@ -376,10 +565,9 @@ menu.onkeydown = event => {
   if (event.key === 'Escape') closeMenu(true);
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault();
-    const next = event.key === 'ArrowDown'
-      ? current.nextElementSibling || menu.firstElementChild
-      : current.previousElementSibling || menu.lastElementChild;
-    next.focus();
+    const buttons = [...menu.querySelectorAll('button')];
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    buttons[(buttons.indexOf(current) + step + buttons.length) % buttons.length].focus();
   }
   if (event.key === 'Tab') closeMenu(true);
 };
@@ -415,9 +603,12 @@ compact.onchange = showDate;
 setInterval(showDate, 60000);
 window.addEventListener('storage', event => {
   if (event.key === 'theme') showTheme(event.newValue === 'dark');
-  if (event.key === 'tasks' || event.key === null) {
+  if (event.key === 'tasks' || event.key === categoryKey || event.key === null) {
     hideToast();
     dialog.close();
+    categoryDialog.close();
+    categories = loadCategories();
+    syncCategorySelection();
     tasks = loadTasks();
     render();
     status.textContent = 'Список обновлён в другой вкладке';

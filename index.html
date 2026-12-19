@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Планер — Мои задачи</title>
-    <meta name="description" content="Личный список задач с цветными метками, фильтрами и сохранением в браузере.">
+    <meta name="description" content="Личный список задач со своими категориями, фильтрами и сохранением в браузере.">
     <link rel="icon" href="./images/plane.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./index.css">
     <script>
@@ -59,7 +59,7 @@
       <form class="to-do__form">
         <div class="entry">
           <input class="to-do__input" name="task" placeholder="Что нужно сделать?" aria-label="Новая задача" maxlength="500" required autocomplete="off">
-          <button type="button" class="choose-tag" aria-expanded="false" aria-controls="menu" title="Выбрать метку" aria-label="Выбрать метку">
+          <button type="button" class="choose-tag" aria-expanded="false" aria-controls="menu" title="Выбрать категорию" aria-label="Выбрать категорию">
             <svg aria-hidden="true"><use href="#tag"/></svg>
             <span class="label" hidden></span>
             <svg class="chevron" aria-hidden="true"><use href="#chevron"/></svg>
@@ -79,7 +79,7 @@
         <div class="list-options">
           <button class="tag-filter" aria-expanded="false" aria-controls="menu">
             <svg aria-hidden="true"><use href="#funnel"/></svg>
-            <span>Все метки</span>
+            <span>Все категории</span>
             <svg class="chevron" aria-hidden="true"><use href="#chevron"/></svg>
           </button>
           <button class="sort" aria-expanded="false" aria-controls="menu">
@@ -94,7 +94,7 @@
         <img src="./images/plane.svg" width="50" height="50" alt="">
         <h2></h2>
         <p></p>
-        <button class="reset-tag" hidden>Сбросить фильтр по метке</button>
+        <button class="reset-tag" hidden>Сбросить фильтр по категории</button>
       </div>
       <footer>
         <div class="storage"><svg aria-hidden="true"><use href="#cloud"/></svg><span>Сохранено в браузере</span></div>
@@ -123,12 +123,44 @@
           <button class="icon-button" type="button" aria-label="Закрыть"><svg aria-hidden="true"><use href="#close"/></svg></button>
         </div>
         <label>Задача<textarea name="task" rows="3" required maxlength="500"></textarea></label>
-        <label>Метка<select name="tag"></select></label>
+        <label>Категория<select name="tag"></select></label>
+        <button class="new-category" type="button"><svg aria-hidden="true"><use href="#plus"/></svg>Создать категорию</button>
         <div class="actions">
           <button type="button" class="cancel">Отмена</button>
           <button class="primary">Сохранить</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="category-dialog" aria-labelledby="category-title">
+      <form id="category-form">
+        <div class="heading">
+          <h2 id="category-title">Новая категория</h2>
+          <button type="button" class="icon-button" aria-label="Закрыть"><svg aria-hidden="true"><use href="#close"/></svg></button>
+        </div>
+        <label>Название<input name="title" placeholder="Например, Путешествия" maxlength="32" autocomplete="off" required autofocus></label>
+        <fieldset>
+          <legend>Цвет</legend>
+          <div class="palette"></div>
+          <label class="custom-color">
+            <input type="color" name="color" value="#4882f4">
+            Свой цвет <span></span>
+          </label>
+        </fieldset>
+        <div class="category-preview"><span class="label"></span></div>
+        <div class="actions">
+          <button type="button" class="danger icon-button" title="Удалить категорию" aria-label="Удалить категорию"><svg aria-hidden="true"><use href="#trash"/></svg></button>
+          <button type="button" class="cancel">Отмена</button>
+          <button class="primary">Создать</button>
+        </div>
+      </form>
+      <div id="confirm-removal" hidden>
+        <h2 id="removal-title">Удалить категорию?</h2>
+        <p></p>
+        <div class="actions">
+          <button class="cancel">Отмена</button>
+          <button class="primary">Удалить</button>
+        </div>
+      </div>
     </dialog>
     <div class="toast" hidden>
       <span></span>
