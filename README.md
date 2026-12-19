@@ -1,8 +1,8 @@
 # Планер · список задач
 
-[![Проверка Планера](https://github.com/Alexandr2807/to-do-pre/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Alexandr2807/to-do-pre/actions/workflows/test.yml)
+[![Проверка Планера](https://github.com/Alexandr2807/to-do-list/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/Alexandr2807/to-do-list/actions/workflows/test.yml)
 
-**[Открыть приложение](https://alexandr2807.github.io/to-do-pre/)** · [Как применялся AI](./AI_WORKFLOW.md) · [Автотесты](./tests/)
+**[Открыть приложение](https://alexandr2807.github.io/to-do-list/)** · [Как применялся AI](./AI_WORKFLOW.md) · [Автотесты](./tests/)
 
 Личный планировщик на HTML, CSS и JavaScript. Можно записать задачу одной строкой, указать срок и категорию, найти нужное дело и отметить его выполненным. Регистрация не нужна.
 
@@ -41,8 +41,8 @@
 Для запуска из исходников достаточно Node.js 24. Устанавливать зависимости приложения не требуется.
 
 ```sh
-git clone https://github.com/Alexandr2807/to-do-pre.git
-cd to-do-pre
+git clone https://github.com/Alexandr2807/to-do-list.git
+cd to-do-list
 npm start
 ```
 
@@ -61,7 +61,7 @@ npm run portable
 
 ## Тестирование
 
-[GitHub Actions](https://github.com/Alexandr2807/to-do-pre/actions/workflows/test.yml) запускает проверки при изменениях в `main` и в запросах на слияние. Для запуска тех же тестов локально используйте Node.js 24.
+[GitHub Actions](https://github.com/Alexandr2807/to-do-list/actions/workflows/test.yml) запускает проверки при изменениях в `main` и в запросах на слияние. Для запуска тех же тестов локально используйте Node.js 24.
 
 ```sh
 npm ci
@@ -73,11 +73,7 @@ npm test
 - [Модульные тесты](./tests/logic.test.js) проверяют календарные границы, поиск и сортировку.
 - [Браузерные тесты](./tests/planner.spec.js) проверяют пользовательские сценарии в двух размерах окна, в том числе сохранение, отмену удаления, категории, сроки, фильтры, работу вкладок и доступность через axe-core.
 
-В [проверке версии fdb1de5](https://github.com/Alexandr2807/to-do-pre/actions/runs/50471936493) прошли 4 модульных теста и 9 браузерных сценариев в двух размерах окна. Сборка автономного HTML также завершилась успешно.
-
-### Замер опубликованной страницы
-
-Lighthouse 13.9.1 в мобильном режиме оценил начальную страницу GitHub Pages с пустым списком. В одном лабораторном прогоне версии `fdb1de5` все четыре оценки составили 100 из 100 — производительность, доступность, лучшие практики и SEO. LCP составил 1,3 с, CLS — 0. Скорость зависит от сети, устройства и объёма списка. Автоматический аудит покрывает только часть требований доступности.
+Проверки включают 4 модульных теста и 9 браузерных сценариев в двух размерах окна. В конце каждого запуска GitHub Actions собирает автономный HTML.
 
 ## Архитектура и ограничения
 
